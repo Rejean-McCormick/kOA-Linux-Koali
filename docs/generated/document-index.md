@@ -288,10 +288,12 @@
 | DOC-AI-LOT7-INDEX | ai/INDEX.md | draft | explanatory_markdown |
 | DOC-AI-CONTEXT | AI_CONTEXT.md | active | explanatory_markdown |
 | DOC-ROOT-CHANGELOG-001 | CHANGELOG.md | active | explanatory_markdown |
+| DOC-ML-DEVELOPMENT-REGISTER | CODE_A_METTRE_A_JOUR_MULTILINGUE.md | draft | explanatory_markdown |
 | DOC-ROOT-CODE-ALIGNMENT | CODE_ALIGNMENT_NOTES.md | active | explanatory_markdown |
 | DOC-ARTIFACT-EXAMPLES-README | contracts/examples/README.md | active | non_normative_readme |
 | DOC-CONTRIBUTING | CONTRIBUTING.md | active | explanatory_markdown |
 | DOC-INT-VER-20261027 | Integration-Verification-2026-10-27.md | historical | explanatory_markdown |
+| DOC-ML-ARCHITECTURE | MULTILINGUE_ARCHITECTURE.md | draft | explanatory_markdown |
 | DOC-ROOT-README | README.md | active | explanatory_markdown |
 | DOC-STATUS-001 | status/2026-08-27-technical-maturity-assessment.md | active | explanatory_markdown |
 | DOC-STATUS-002 | status/2026-08-28-technical-maturity-assessment.md | active | explanatory_markdown |

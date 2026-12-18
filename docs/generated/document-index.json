@@ -15461,6 +15461,15 @@
       ]
     },
     {
+      "path": "CODE_A_METTRE_A_JOUR_MULTILINGUE.md",
+      "doc_id": "DOC-ML-DEVELOPMENT-REGISTER",
+      "document_class": "explanatory_markdown",
+      "status": "draft",
+      "requirement_ids": [],
+      "assertion_ids": [],
+      "decision_ids": []
+    },
+    {
       "path": "CODE_ALIGNMENT_NOTES.md",
       "doc_id": "DOC-ROOT-CODE-ALIGNMENT",
       "document_class": "explanatory_markdown",
@@ -15498,6 +15507,15 @@
       "doc_id": "DOC-INT-VER-20261027",
       "document_class": "explanatory_markdown",
       "status": "historical",
+      "requirement_ids": [],
+      "assertion_ids": [],
+      "decision_ids": []
+    },
+    {
+      "path": "MULTILINGUE_ARCHITECTURE.md",
+      "doc_id": "DOC-ML-ARCHITECTURE",
+      "document_class": "explanatory_markdown",
+      "status": "draft",
       "requirement_ids": [],
       "assertion_ids": [],
       "decision_ids": []

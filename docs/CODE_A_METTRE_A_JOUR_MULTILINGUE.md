@@ -1,3 +1,27 @@
+<!-- KOA:DOC-META:BEGIN GENERATED
+{
+  "doc_id": "DOC-ML-DEVELOPMENT-REGISTER",
+  "document_class": "explanatory_markdown",
+  "status": "draft",
+  "language": "fr",
+  "layer": "documentation_support",
+  "scope": [
+    "global"
+  ],
+  "canonical_refs": [],
+  "decision_ids": [],
+  "requirement_ids": [],
+  "lock_ids": [],
+  "exception_ids": [],
+  "depends_on": [],
+  "tags": [
+    "multilingual",
+    "development-guidance",
+    "non-authoritative"
+  ]
+}
+KOA:DOC-META:END -->
+
 # kOA-Linux-Koali — code et intégrations à mettre à jour
 
 **Registre de développement séparé de l’architecture cible.** Source : export documentaire kOA du 30 novembre 2026 UTC (partiel). Aucun audit exhaustif des exécutables : les constats ci-dessous sont documentaires; les adaptations restent à confirmer par inspection du code et tests. Les chemins cités sont des documents d’entrée, pas des fichiers de code supposés défaillants.

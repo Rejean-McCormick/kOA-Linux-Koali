@@ -1,3 +1,27 @@
+<!-- KOA:DOC-META:BEGIN GENERATED
+{
+  "doc_id": "DOC-ML-ARCHITECTURE",
+  "document_class": "explanatory_markdown",
+  "status": "draft",
+  "language": "fr",
+  "layer": "documentation_support",
+  "scope": [
+    "global"
+  ],
+  "canonical_refs": [],
+  "decision_ids": [],
+  "requirement_ids": [],
+  "lock_ids": [],
+  "exception_ids": [],
+  "depends_on": [],
+  "tags": [
+    "multilingual",
+    "development-guidance",
+    "non-authoritative"
+  ]
+}
+KOA:DOC-META:END -->
+
 # kOA-Linux-Koali — architecture multilingue
 
 **Guide de développement — système cible achevé.** Ce document spécifie le fonctionnement de ce dépôt, indépendamment du niveau d’implémentation actuel. Le registre [CODE_A_METTRE_A_JOUR_MULTILINGUE.md](CODE_A_METTRE_A_JOUR_MULTILINGUE.md) sépare les travaux et vérifications; les preuves et contrats historiques restent valides dans leur périmètre. Référence inter-dépôts : kOA Digital Ecosystem, `docs/2-Technical-Reference/40-integration/multilingual/ARCHITECTURE_MULTILINGUE_REFERENCE.md`.
