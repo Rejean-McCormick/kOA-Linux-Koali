@@ -47,7 +47,7 @@ def private_import_violations(repository: Path) -> list[str]:
                 foreign_owner = owners.get(package)
                 if foreign_owner and foreign_owner != component.name and segments and segments[0] in PRIVATE_SEGMENTS:
                     failures.append(
-                        f"{source.relative_to(repository)} imports private module {module}"
+                        f"{source.relative_to(repository).as_posix()} imports private module {module}"
                     )
         for source in sorted((component / "src").rglob("*.rs")) if (component / "src").is_dir() else []:
             for match in RUST_PRIVATE_IMPORT.finditer(source.read_text(encoding="utf-8")):
@@ -55,7 +55,7 @@ def private_import_violations(repository: Path) -> list[str]:
                 foreign_owner = owners.get(package)
                 if foreign_owner and foreign_owner != component.name:
                     failures.append(
-                        f"{source.relative_to(repository)} imports private crate module {match.group(0).strip()}"
+                        f"{source.relative_to(repository).as_posix()} imports private crate module {match.group(0).strip()}"
                     )
     return failures
 

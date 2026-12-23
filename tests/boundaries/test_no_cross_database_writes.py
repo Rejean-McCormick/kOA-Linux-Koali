@@ -62,7 +62,7 @@ def cross_database_write_violations(repository: Path) -> list[str]:
                 target = _normal(match.group(1))
                 if target in owners and target != owner:
                     failures.append(
-                        f"{source.relative_to(repository)} mutates storage owned by {target}"
+                        f"{source.relative_to(repository).as_posix()} mutates storage owned by {target}"
                     )
     return failures
 

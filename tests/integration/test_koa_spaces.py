@@ -51,18 +51,50 @@ def _import_public_package():
     return importlib.import_module(PACKAGE)
 
 
+def _check_local_stream_only(tree: ast.AST) -> None:
+    """Allow one explicit Unix stream constructor, with no other socket use."""
+    required = ast.parse("socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)", mode="eval").body
+    calls = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and ast.dump(node) == ast.dump(required)
+    ]
+    assert len(calls) == 1
+    permitted = set(ast.walk(calls[0]))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id == "socket":
+            assert node in permitted
+        if isinstance(node, ast.ImportFrom):
+            assert (node.module or "").split(".")[0] != "socket"
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] == "socket":
+                    assert alias.name == "socket" and alias.asname is None
+
+
 def _imports_and_text() -> tuple[set[str], str]:
     imports: set[str] = set()
     text_parts: list[str] = []
-    for source in sorted(_require_source(skip_if_missing=True).rglob("*.py")):
+    root = _require_source(skip_if_missing=True)
+    legacy = root / PACKAGE / "unix_transport.py"
+    assert legacy.is_file()
+    for source in sorted(root.rglob("*.py")):
         text = source.read_text(encoding="utf-8")
         text_parts.append(text)
         tree = ast.parse(text, filename=str(source))
+        if source == legacy:
+            _check_local_stream_only(tree)
         for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                imports.update(alias.name.split(".")[0] for alias in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                imports.add(node.module.split(".")[0])
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                for alias in node.names:
+                    if isinstance(node, ast.ImportFrom):
+                        target = (node.module or "") + "." + alias.name
+                    else:
+                        target = alias.name
+                    assert "unix_transport" not in target.split("."), source
+                    name = target.lstrip(".").split(".")[0]
+                    if name == "socket" and source == legacy:
+                        continue  # Validated above, including aliases and all uses.
+                    imports.add(name)
     return imports, "\n".join(text_parts)
 
 
@@ -114,3 +146,49 @@ def test_health_and_degradation_are_explicit_surfaces() -> None:
     assert "health" in health and any(token in health for token in ("degraded", "unavailable", "blocked"))
     assert "capabil" in capabilities and any(token in capabilities for token in ("unavailable", "disabled", "degraded"))
     assert "except exception:\n        pass" not in health
+
+
+@pytest.mark.parametrize("other", [
+    "socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
+    "socket.create_connection(('localhost', 9000))",
+    "import socket as alias",
+    "from socket import create_connection",
+])
+def test_legacy_ipc_rule_rejects_an_additional_socket_operation(other: str) -> None:
+    tree = ast.parse("socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n" + other)
+    with pytest.raises(AssertionError):
+        _check_local_stream_only(tree)
+
+
+def test_bootstrap_requires_injected_transport() -> None:
+    api = _import_public_package()
+    with pytest.raises(ValueError, match="transport is required"):
+        api.bootstrap_adapter()
+
+
+@pytest.mark.parametrize("side", ["host", "legacy"])
+def test_transport_closes_failed_unix_connection(side: str) -> None:
+    from importlib.util import module_from_spec, spec_from_file_location
+    from unittest.mock import patch
+
+    if side == "host":
+        path = ROOT / "host/adapters/koa_spaces_unix_transport.py"
+        spec = spec_from_file_location("_spaces_host_for_test", path)
+        assert spec is not None and spec.loader is not None
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
+    else:
+        _import_public_package()
+        module = importlib.import_module(PACKAGE + ".unix_transport")
+        assert module.UnixHttpTransport("/run/synthetic.sock").socket_path == "/run/synthetic.sock"
+    _check_local_stream_only(ast.parse(Path(module.__file__).read_text(encoding="utf-8")))
+    connection = module._UnixHTTPConnection("/run/synthetic.sock", 1.5)
+    with patch.object(module, "socket") as api:
+        sock = api.socket.return_value
+        sock.connect.side_effect = TimeoutError("synthetic")
+        with pytest.raises(TimeoutError):
+            connection.connect()
+        api.socket.assert_called_once_with(api.AF_UNIX, api.SOCK_STREAM)
+        sock.connect.assert_called_once_with("/run/synthetic.sock")
+        sock.close.assert_called_once_with()
+        assert connection.sock is None

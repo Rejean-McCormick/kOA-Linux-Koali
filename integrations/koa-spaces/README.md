@@ -40,8 +40,16 @@ process:
 - presentation HTTP on loopback only (`127.0.0.1:4173` by default);
 - control HTTP over `/run/koa/sockets/koa-spaces.sock`.
 
-No public listener or public CDN is required.  The Python boundary adapter ships
-a concrete HTTP-over-Unix transport for the control channel.
+No public listener or public CDN is required. The current host supplies the
+HTTP-over-Unix implementation in `host/adapters/koa_spaces_unix_transport.py`.
+Use `build_local_koa_spaces_adapter` at the host composition root or pass an
+explicit transport to `build_adapter`.
+
+The internal `unix_transport.UnixHttpTransport` constructor remains available
+for callers explicitly importing that legacy module. The public adapter
+neither imports nor instantiates it. The architecture check limits the legacy
+transport to a local Unix stream and checks the host connection separately.
+All other adapter modules retain the prohibition on socket imports.
 
 ## Activation
 

@@ -1,4 +1,8 @@
-"""Concrete HTTP-over-Unix transport for the Koali Spaces control boundary."""
+"""Legacy direct IPC for explicit callers only.
+
+The current adapter requires an injected transport. The host composition
+root owns its implementation in host/adapters/koa_spaces_unix_transport.py.
+"""
 from __future__ import annotations
 import http.client, json, socket
 from typing import Any, Mapping
@@ -21,9 +25,13 @@ class _UnixHTTPConnection(http.client.HTTPConnection):
         self.socket_path=socket_path
     def connect(self) -> None:
         sock=socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        sock.settimeout(self.timeout)
-        sock.connect(self.socket_path)
-        self.sock=sock
+        try:
+            sock.settimeout(self.timeout)
+            sock.connect(self.socket_path)
+        except BaseException:
+            sock.close()
+            raise
+        self.sock = sock
 
 class UnixHttpTransport:
     def __init__(self, socket_path: str = "/run/koa/sockets/koa-spaces.sock"):

@@ -69,10 +69,10 @@ def generated_root_violations(repository: Path, roots: set[str]) -> list[str]:
                 try:
                     path.resolve().relative_to(resolved_repository)
                 except (OSError, ValueError):
-                    failures.append(f"{path.relative_to(repository)} escapes the repository")
+                    failures.append(f"{path.relative_to(repository).as_posix()} escapes the repository")
                 continue
             if path.is_file() and not _is_marked_generated(path):
-                failures.append(f"{path.relative_to(repository)} lacks a generated marker")
+                failures.append(f"{path.relative_to(repository).as_posix()} lacks a generated marker")
     return failures
 
 
