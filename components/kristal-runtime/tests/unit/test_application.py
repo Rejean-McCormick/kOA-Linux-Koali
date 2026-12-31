@@ -864,3 +864,18 @@ def test_kristal_v6_filesystem_store_accepts_document_only_state(tmp_path):
     assert stored.artifact_identity == state["state_id"]
     assert stored.manifest_entries == ()
     assert dict(store.read_document(stored.artifact_ref))["artifact_type"] == "kristal_state"
+
+
+def test_filesystem_publication_preserves_existing_object(tmp_path):
+    from koa_kristal_runtime.adapters.filesystem_artifact_store import _publish_directory
+
+    source = tmp_path / "candidate"
+    target = tmp_path / "published"
+    source.mkdir()
+    target.mkdir()
+    (source / "record.json").write_bytes(b"candidate")
+    (target / "record.json").write_bytes(b"original")
+    with pytest.raises(OSError):
+        _publish_directory(source, target)
+    assert (target / "record.json").read_bytes() == b"original"
+    assert (source / "record.json").read_bytes() == b"candidate"

@@ -47,6 +47,11 @@ never raw credentials, signatures, artifact content, or policy decisions.
 
 ## Health and degradation
 
+The filesystem store flushes individual files before publishing an immutable
+directory on the same volume. On Linux it also synchronizes directories. Native
+Windows uses a write-through directory move without replacement. This supports
+local Windows testing. Power-loss recovery on Windows has not been evaluated.
+
 Health reports local process, state, active-record, and receipt-path checks.
 Readiness additionally requires explicit profile membership, artifact-contract
 resolution, knowledge-channel resolution, interface compatibility, and the

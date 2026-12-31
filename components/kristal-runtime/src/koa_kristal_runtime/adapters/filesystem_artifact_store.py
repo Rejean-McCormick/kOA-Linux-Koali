@@ -33,6 +33,25 @@ _DIGEST = re.compile(r"^(sha256:[0-9a-f]{64}|sha384:[0-9a-f]{96}|sha512:[0-9a-f]
 _RECORD_FORMAT = "koa-kristal-artifact-record/v1"
 
 
+def _publish_directory(staging: Path, target: Path) -> None:
+    """Publish a fully written tree on the same volume without replacing an object."""
+    if os.name != "nt":
+        os.rename(staging, target)
+        return
+
+    # Windows cannot open directories through os.open for fsync. The individual
+    # files have already been flushed. Request a write-through directory move.
+    import ctypes
+    from ctypes import wintypes
+
+    move = ctypes.WinDLL("kernel32", use_last_error=True).MoveFileExW
+    move.argtypes = (wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD)
+    move.restype = wintypes.BOOL
+    movefile_write_through = 0x8
+    if not move(str(staging), str(target), movefile_write_through):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
 class ArtifactStoreError(RuntimeError):
     """Base failure for component-owned artifact storage."""
 
@@ -332,14 +351,16 @@ class FilesystemArtifactStore:
                 destination.parent.mkdir(parents=True, exist_ok=True, mode=0o750)
                 self._atomic_file(destination, data, 0o640)
             self._atomic_file(temp_dir / "record.json", record_bytes, 0o640)
-            self._fsync_tree(temp_dir)
+            if os.name != "nt":
+                self._fsync_tree(temp_dir)
             try:
-                os.rename(temp_dir, target)
+                _publish_directory(temp_dir, target)
             except FileExistsError:
                 existing = self._read_record_file(target / "record.json")
                 if existing != record:
                     raise ArtifactConflictError("concurrent immutable artifact conflict")
-            self._fsync_directory(parent)
+            if os.name != "nt":
+                self._fsync_directory(parent)
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ArtifactStorageUnavailableError(f"cannot persist artifact: {exc}") from exc
         finally:
