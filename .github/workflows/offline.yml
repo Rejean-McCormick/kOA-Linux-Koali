@@ -2,6 +2,8 @@ name: CI / Offline
 
 # DEEP gate: offline/reproducibility checks are valuable, but too heavy for
 # every development push. Run weekly and on demand instead.
+# Hosted CI covers the repository tests. Appliance qualification requires a
+# built system image and the QEMU inputs for the full gate.
 "on":
   workflow_dispatch:
   schedule:
@@ -33,8 +35,15 @@ jobs:
           enable-cache: false
       - name: Synchronize frozen workspace
         run: uv sync --frozen --all-groups
-      - name: Run offline validation
-        run: uv run --frozen python ci/scripts/run-offline.py
+      - name: Run repository offline validation
+        run: uv run --frozen python ci/scripts/run-offline.py --scope local --evidence-dir "$RUNNER_TEMP/koa-ci-evidence"
+      - name: Retain repository offline report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: offline-repository-report
+          path: ${{ runner.temp }}/koa-ci-evidence/offline-gate-report.json
+          retention-days: 30
 
   reproducibility:
     name: reproducibility
@@ -55,4 +64,11 @@ jobs:
       - name: Synchronize frozen workspace
         run: uv sync --frozen --all-groups
       - name: Run reproducibility validation
-        run: uv run --frozen python ci/scripts/run-reproducibility.py
+        run: uv run --frozen python ci/scripts/run-reproducibility.py --evidence-dir "$RUNNER_TEMP/koa-ci-evidence"
+      - name: Retain reproducibility report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: reproducibility-report
+          path: ${{ runner.temp }}/koa-ci-evidence/reproducibility-gate-report.json
+          retention-days: 30

@@ -2,6 +2,8 @@ name: CI / Security
 
 # DEEP gate: intentionally decoupled from the normal push loop.
 # It still runs automatically once a week and can be launched on demand.
+# Hosted CI covers the repository tests. Appliance qualification requires a
+# built system image and the QEMU inputs for the full gate.
 "on":
   workflow_dispatch:
   schedule:
@@ -33,5 +35,12 @@ jobs:
           enable-cache: false
       - name: Synchronize frozen workspace
         run: uv sync --frozen --all-groups
-      - name: Run security validation
-        run: uv run --frozen python ci/scripts/run-security.py
+      - name: Run repository security validation
+        run: uv run --frozen python ci/scripts/run-security.py --scope local --evidence-dir "$RUNNER_TEMP/koa-ci-evidence"
+      - name: Retain repository security report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: security-repository-report
+          path: ${{ runner.temp }}/koa-ci-evidence/security-gate-report.json
+          retention-days: 30

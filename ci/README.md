@@ -39,6 +39,17 @@ uv run --frozen python ci/scripts/run-components.py
 
 The two `ci/scripts/run-*.py` entrypoints own suite selection and evidence formatting. Workflow YAML must not reproduce that logic. Dependency synchronization is frozen and may use only declared sources. Validation after synchronization is expected to run without network access or secrets.
 
+### Scheduled repository checks
+
+```bash
+uv sync --frozen --all-groups
+uv run --frozen python ci/scripts/run-offline.py --scope local
+uv run --frozen python ci/scripts/run-security.py --scope local
+uv run --frozen python ci/scripts/run-reproducibility.py
+```
+
+The Offline and Security workflows retain candidate JSON reports. The offline and security reports record `scope: local`, `full_gate: false` and the omitted QEMU commands. Run the full offline and security gates with `--scope all` once a real appliance image and its QEMU configuration are available. Missing runtime inputs block full qualification.
+
 ## Path routing
 
 `ci/policies/path-filters.json` is an impact-routing policy, not a source of architectural authority. It defines:
@@ -62,4 +73,4 @@ The workflows:
 - disable the setup action's shared cache so it cannot become workspace state;
 - do not publish release-authoritative evidence.
 
-Release, security, offline, reproducibility, candidate-build, and evidence-publication gates are owned by later CI bundles and are outside this bundle.
+Release, candidate-build, and evidence-publication gates are owned by separate CI bundles.
