@@ -31,6 +31,13 @@ Runtime Pack remains available until a successful atomic transition completes.
 
 ## Commands
 
+The optional [reference intake](src/koa_kristal_runtime/application/reference_exchange.py)
+checks the Framework v6 state-exchange candidate with the pinned source and exchange
+schemas. It requires JSON Schema validation, a trusted verifier for the complete
+profile-bound message, a policy decision and an admission store bound to the same
+payload. Its single reference file preserves the original state and its subject
+index. Admission does not activate the pack or migrate a state into the native schema.
+
 ```console
 koa-kristal-runtime check-config
 koa-kristal-runtime health
